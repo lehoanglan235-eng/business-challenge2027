@@ -466,7 +466,7 @@ elif menu == "2. 데이터 탐색 (EDA)":
         else:
             st.info("상관관계 히트맵을 그리기 위한 수치형 변수가 2개 미만입니다.")
             
-with tab_miss:
+    with tab_miss:
         missing_matrix = df.isnull().astype(int)
         fig_miss = px.imshow(
             missing_matrix,
