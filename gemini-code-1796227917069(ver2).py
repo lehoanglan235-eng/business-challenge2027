@@ -466,11 +466,13 @@ elif menu == "2. 데이터 탐색 (EDA)":
         else:
             st.info("상관관계 히트맵을 그리기 위한 수치형 변수가 2개 미만입니다.")
             
-    with tab_miss:
+with tab_miss:
         missing_matrix = df.isnull().astype(int)
         fig_miss = px.imshow(
             missing_matrix,
             aspect="auto",
+            zmin=0,  # 최소값 0 고정 (하늘색)
+            zmax=1,  # 최대값 1 고정 (빨간색)
             color_continuous_scale=[[0, "#E8F4F8"], [1, "#E74C3C"]],
             title="데이터 결측치 분포 히트맵 (빨간색: 결측치, 하늘색: 정상 데이터)"
         )
