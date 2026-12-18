@@ -931,4 +931,99 @@ elif menu == "5. 모델 학습":
         if st.button("🚀 DNN (MLP) 모델 학습", type="primary"):
             with st.spinner("신경망 모델 학습 중... 잠시만 기다려 주세요."):
                 scaler = StandardScaler()
-                X_tr_
+                X_tr_scaled = scaler.fit_transform(X_train)
+                X_te_scaled = scaler.transform(X_test)
+                
+                model = MLPRegressor(
+                    hidden_layer_sizes=hidden_layers,
+                    alpha=alpha_nn,
+                    learning_rate_init=lr_init_nn,
+                    max_iter=max_iter_nn,
+                    activation=activation_nn,
+                    batch_size=batch_size,
+                    random_state=42
+                )
+                model.fit(X_tr_scaled, y_train)
+                train_preds = model.predict(X_tr_scaled)
+                test_preds = model.predict(X_te_scaled)
+                
+                train_metrics = calculate_regression_metrics(y_train, train_preds)
+                test_metrics = calculate_regression_metrics(y_test, test_preds)
+                
+                st.session_state.model_train_results["DNN (MLP)"] = train_metrics
+                st.session_state.model_results["DNN (MLP)"] = test_metrics
+                st.session_state.model_predictions["DNN (MLP)"] = pd.DataFrame({
+                    "실제 연봉(USD)": np.round(y_test.values, 2),
+                    "예측 연봉(USD)": np.round(test_preds, 2),
+                    "오차(실제-예측)": np.round(y_test.values - test_preds, 2)
+                })
+                
+        if "DNN (MLP)" in st.session_state.model_results:
+            st.success("✅ DNN (MLP) 학습 결과 (과학습 여부 비교)")
+            comp_df = pd.DataFrame(
+                [
+                    st.session_state.model_train_results["DNN (MLP)"],
+                    st.session_state.model_results["DNN (MLP)"]
+                ],
+                index=["학습 데이터셋 (Train)", "검증 데이터셋 (Validation)"]
+            )
+            st.dataframe(comp_df, use_container_width=True)
+
+# ---------------------------------------------------------
+# 페이지 6: 결과 분석
+# ---------------------------------------------------------
+elif menu == "6. 결과 분석":
+    st.title("📊 모델 성능 비교 및 결과 분석")
+    
+    if not st.session_state.model_results:
+        st.warning("⚠️ 아직 학습된 모델이 없습니다. '5. 모델 학습' 페이지에서 최소 1개 이상의 모델을 학습시켜 주세요.")
+        st.stop()
+        
+    st.subheader("1️⃣ 모델 간 성능 지표 비교표 (검증 데이터 기준)")
+    results_df = pd.DataFrame.from_dict(st.session_state.model_results, orient="index")
+    results_df.index.name = "모델명"
+    results_df_reset = results_df.reset_index()
+    
+    st.dataframe(results_df_reset, use_container_width=True, hide_index=True)
+    
+    st.subheader("2️⃣ 모델별 오차 지표 시각적 비교 (전체 지표)")
+    col_chart1, col_chart2 = st.columns(2)
+    
+    with col_chart1:
+        fig_abs = px.bar(
+            results_df_reset.melt(id_vars="모델명", value_vars=["ME", "RMSE", "MAE"], var_name="평가지표", value_name="오차값(USD)"),
+            x="모델명", y="오차값(USD)", color="평가지표", barmode="group",
+            title="금액 기준 오차 지표 (ME, RMSE, MAE)"
+        )
+        st.plotly_chart(fig_abs, use_container_width=True, config={"displaylogo": False})
+        
+    with col_chart2:
+        fig_pct = px.bar(
+            results_df_reset.melt(id_vars="모델명", value_vars=["MPE (%)", "MAPE (%)"], var_name="평가지표", value_name="오차율(%)"),
+            x="모델명", y="오차율(%)", color="평가지표", barmode="group",
+            title="비율 기준 오차 지표 (MPE %, MAPE %)"
+        )
+        st.plotly_chart(fig_pct, use_container_width=True, config={"displaylogo": False})
+    
+    st.markdown("---")
+
+    st.subheader("3️⃣ 모델별 상세 예측 결과 (실제 연봉 vs 예측 연봉)")
+    trained_models = list(st.session_state.model_predictions.keys())
+    selected_detail_model = st.selectbox("상세 예측 결과를 확인할 모델을 선택하세요:", trained_models)
+    
+    if selected_detail_model:
+        detail_df = st.session_state.model_predictions[selected_detail_model]
+        st.dataframe(detail_df, use_container_width=True, hide_index=True)
+    
+    st.markdown("---")
+    
+    st.subheader("4️⃣ 성능 비교 결과 내보내기")
+    csv_data = results_df_reset.to_csv(index=False).encode("utf-8-sig")
+    
+    st.download_button(
+        label="📥 모델 성능 비교표 CSV 다운로드",
+        data=csv_data,
+        file_name="ai_salary_model_comparison.csv",
+        mime="text/csv",
+        type="primary"
+    )
