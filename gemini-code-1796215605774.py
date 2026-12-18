@@ -516,6 +516,43 @@ elif menu == "3. 데이터 전처리":
     st.subheader("4️⃣ 범주형 변수 인코딩 [선택 사항]")
     cat_cols = df.select_dtypes(exclude=[np.number]).columns.tolist()
     
+    # 전용 순서형 인코딩(Ordinal Mapping) 정의
+    ORDINAL_MAPS = {
+        "experience_level": {
+            "Entry (0-2 yrs)": 0,
+            "Mid (3-5 yrs)": 1,
+            "Senior (6-9 yrs)": 2,
+            "Lead (10+ yrs)": 3,
+        },
+        "education_required": {
+            "Bootcamp/Self-taught": 0,
+            "Associate's": 1,
+            "Bachelor's": 2,
+            "Master's": 3,
+            "PhD": 4,
+        },
+        "company_size": {
+            "Startup (1-50)": 0,
+            "SME (51-500)": 1,
+            "Mid-size (501-5000)": 2,
+            "Enterprise (5000+)": 3,
+            "Big Tech (FAANG+)": 4,
+        },
+        "salary_tier": {
+            "Entry (<$100k)": 0,
+            "Mid ($100-150k)": 1,
+            "Upper-Mid ($150-200k)": 2,
+            "Senior ($200-300k)": 3,
+            "Elite (>$300k)": 4,
+        },
+    }
+
+    def apply_ordinal_mapping(series, mapping):
+        # 앞뒤 공백 및 중복 공백(예: '0-2  yrs')을 정규화하여 안전하게 매핑
+        cleaned = series.astype(str).str.replace(r"\s+", " ", regex=True).str.strip()
+        norm_map = {" ".join(k.split()): v for k, v in mapping.items()}
+        return cleaned.map(norm_map)
+
     if not cat_cols:
         st.info("인코딩이 필요한 범주형 변수가 없습니다.")
     else:
@@ -526,15 +563,51 @@ elif menu == "3. 데이터 전처리":
                 "No.": idx,
                 "변수명": c,
                 "고유값 수": df[c].nunique(),
-                "샘플값": sample_vals
+                "샘플값": sample_vals,
+                "전용 순서형 지원": "✅ 가능" if c in ORDINAL_MAPS else "-"
             })
         st.dataframe(pd.DataFrame(enc_info), use_container_width=True, hide_index=True)
-        
+
+        # 4-1. 전용 순서형 인코딩 (Ordinal Encoding)
+        available_ordinal = [c for c in ORDINAL_MAPS.keys() if c in cat_cols]
+        if available_ordinal:
+            st.markdown("##### 🔹 전용 순서형 인코딩 (Ordinal Encoding)")
+            st.caption("경력·학력·기업규모·연봉등급의 실제 크기/수준 순서대로 0, 1, 2... 숫자를 부여합니다.")
+            
+            with st.expander("📋 적용될 매핑 규칙 확인"):
+                for col_name in available_ordinal:
+                    rule_str = " → ".join([f"{k} ({v})" for k, v in ORDINAL_MAPS[col_name].items()])
+                    st.markdown(f"- **`{col_name}`**: {rule_str}")
+
+            target_ord_cols = st.multiselect(
+                "순서형 인코딩을 적용할 변수 선택",
+                options=available_ordinal,
+                default=available_ordinal,
+                key="ordinal_enc_cols"
+            )
+            if st.button("순서형 인코딩 실행"):
+                if target_ord_cols:
+                    for c in target_ord_cols:
+                        mapped = apply_ordinal_mapping(df[c], ORDINAL_MAPS[c])
+                        # 매핑되지 않은 값이 없는지 확인 후 적용
+                        if mapped.isnull().any():
+                            st.warning(f"'{c}' 변수에 정의되지 않은 값이 있어 일부가 결측(NaN)으로 변환되었습니다. 고유값 표기를 확인해 주세요.")
+                        df[c] = mapped
+                    st.session_state.df = df
+                    st.session_state.encoding_done = True
+                    reset_downstream_states()
+                    st.rerun()
+                else:
+                    st.warning("순서형 인코딩할 변수를 선택해 주세요.")
+
+        st.markdown("##### 🔹 일반 범주형 인코딩 (One-Hot / Label Encoding)")
+        # 아직 문자열로 남아있는 변수들만 갱신
+        remaining_cat_cols = df.select_dtypes(exclude=[np.number]).columns.tolist()
         enc_method = st.selectbox("인코딩 방법 선택", ["One-Hot Encoding", "Label Encoding"])
         target_enc_cols = st.multiselect(
             "인코딩할 변수 선택 (기본값: 인코딩이 필요한 모든 변수)",
-            options=cat_cols,
-            default=cat_cols
+            options=remaining_cat_cols,
+            default=remaining_cat_cols
         )
         
         if st.button("인코딩 실행"):
@@ -546,8 +619,8 @@ elif menu == "3. 데이터 전처리":
                     for c in target_enc_cols:
                         df[c] = le.fit_transform(df[c].astype(str))
                 st.session_state.df = df
+                st.session_state.encoding_done = True
                 reset_downstream_states()
-                st.success(f"{enc_method} 적용이 완료되었습니다!")
                 st.rerun()
             else:
                 st.warning("인코딩할 변수를 선택해 주세요.")
