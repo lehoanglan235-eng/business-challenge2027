@@ -61,7 +61,6 @@ def apply_custom_theme():
 
 apply_custom_theme()
     
-    import hmac
 
 def check_password():
     """비밀번호가 일치할 때만 True를 반환하는 인증 함수"""
