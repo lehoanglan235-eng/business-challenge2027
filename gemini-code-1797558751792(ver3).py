@@ -233,12 +233,12 @@ if menu == "1. 메인 메뉴 (데이터 업로드)":
                 reset_downstream_states()
                 st.rerun()
                 
-        st.subheader("1️⃣ 데이터 미리보기 (첫 10행)")
+        st.subheader("1️⃣ 데이터 미리보기 (전체 데이터)")
         m1, m2 = st.columns(2)
         m1.metric("전체 행 수 (Rows)", f"{df.shape[0]:,} 행")
         m2.metric("전체 열 수 (Columns)", f"{df.shape[1]:,} 열")
         
-        st.dataframe(df.head(10), use_container_width=True)
+        st.dataframe(df, use_container_width=True)
         
         st.subheader("2️⃣ 기술 통계량 (전체 변수)")
         st.dataframe(df.describe(include='all').T, use_container_width=True)
