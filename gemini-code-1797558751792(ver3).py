@@ -194,8 +194,101 @@ else:
 # 페이지 1: 메인 메뉴
 # ---------------------------------------------------------
 if menu == "1. 메인 메뉴 (데이터 업로드)":
-    st.title("🏠 메인 메뉴: 데이터 업로드 및 요약")
-    st.markdown("분석할 데이터 파일을 업로드하세요.")
+    st.markdown(
+        """
+        <div style="
+            background: linear-gradient(120deg, #6366F1 0%, #8B5CF6 55%, #14B8A6 100%);
+            padding: 2.2rem 2.4rem;
+            border-radius: 20px;
+            color: #FFFFFF;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 10px 28px rgba(99, 102, 241, 0.22);
+        ">
+            <h1 style="margin: 0 0 0.6rem 0; font-size: 2.1rem; font-weight: 800; color: #FFFFFF;">
+                AI 직무 연봉 예측
+            </h1>
+            <p style="margin: 0 0 1.2rem 0; font-size: 1.02rem; line-height: 1.6; color: rgba(255,255,255,0.92);">
+                AI 직무 채용 데이터를 업로드하고, 탐색·전처리·모델 학습·성능 비교까지 한 화면 흐름으로 수행할 수 있는 데이터 분석 앱입니다.
+            </p>
+            <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+                <span style="background: rgba(255,255,255,0.20); padding: 0.35rem 0.85rem; border-radius: 999px; font-size: 0.82rem; font-weight: 600;">EDA</span>
+                <span style="background: rgba(255,255,255,0.20); padding: 0.35rem 0.85rem; border-radius: 999px; font-size: 0.82rem; font-weight: 600;">Preprocessing</span>
+                <span style="background: rgba(255,255,255,0.20); padding: 0.35rem 0.85rem; border-radius: 999px; font-size: 0.82rem; font-weight: 600;">Linear Regression</span>
+                <span style="background: rgba(255,255,255,0.20); padding: 0.35rem 0.85rem; border-radius: 999px; font-size: 0.82rem; font-weight: 600;">Decision Tree</span>
+                <span style="background: rgba(255,255,255,0.20); padding: 0.35rem 0.85rem; border-radius: 999px; font-size: 0.82rem; font-weight: 600;">DNN(MLP)</span>
+                <span style="background: rgba(255,255,255,0.20); padding: 0.35rem 0.85rem; border-radius: 999px; font-size: 0.82rem; font-weight: 600;">RMSE / MAE / MAPE</span>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
+
+    st.markdown("#### 주요 기능")
+    st.caption("전용 순서형 인코딩과 과적합(Train/Validation) 동시 검증을 지원하는 AI 직무 연봉 회귀 분석 대시보드입니다.")
+
+    f_col1, f_col2, f_col3 = st.columns(3)
+    card_style = """
+        background: #FFFFFF;
+        border: 1px solid #EDE9FE;
+        border-radius: 16px;
+        padding: 1.3rem 1.4rem;
+        height: 100%;
+        box-shadow: 0 4px 14px rgba(109, 40, 217, 0.05);
+    """
+    icon_box_style = """
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        background: #F5F3FF;
+        font-size: 1.3rem;
+        margin-bottom: 0.9rem;
+    """
+
+    with f_col1:
+        st.markdown(
+            f"""
+            <div style="{card_style}">
+                <div style="{icon_box_style}">📁</div>
+                <div style="font-size: 1.05rem; font-weight: 700; color: #1E1B4B; margin-bottom: 0.4rem;">데이터 업로드</div>
+                <div style="font-size: 0.88rem; color: #4B5563; line-height: 1.55;">
+                    CSV/Excel 파일을 업로드하고 전체 데이터 미리보기와 기술 통계량을 즉시 확인합니다.
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True
+        )
+    with f_col2:
+        st.markdown(
+            f"""
+            <div style="{card_style}">
+                <div style="{icon_box_style}">🧪</div>
+                <div style="font-size: 1.05rem; font-weight: 700; color: #1E1B4B; margin-bottom: 0.4rem;">탐색 & 전처리</div>
+                <div style="font-size: 0.88rem; color: #4B5563; line-height: 1.55;">
+                    시각화·히트맵 확인, 결측치/이상치 처리, 전용 순서형 및 One-Hot/Label 인코딩을 지원합니다.
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True
+        )
+    with f_col3:
+        st.markdown(
+            f"""
+            <div style="{card_style}">
+                <div style="{icon_box_style}">📈</div>
+                <div style="font-size: 1.05rem; font-weight: 700; color: #1E1B4B; margin-bottom: 0.4rem;">모델 비교</div>
+                <div style="font-size: 0.88rem; color: #4B5563; line-height: 1.55;">
+                    Linear Regression, Decision Tree, DNN(MLP)을 학습하고 5대 회귀 지표로 비교합니다.
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True
+        )
+
+    st.markdown("<div style='margin-bottom: 1.2rem;'></div>", unsafe_allow_html=True)
+    st.markdown("분석할 데이터 파일(`ai_jobs_market_2025_2026` CSV 또는 Excel)을 업로드하세요.")
     
     uploaded_file = st.file_uploader("데이터 파일 선택 (CSV, XLSX)", type=["csv", "xlsx", "xls"])
     
