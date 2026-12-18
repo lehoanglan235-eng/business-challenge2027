@@ -660,12 +660,17 @@ elif menu == "3. 데이터 전처리":
                     st.rerun()
                 else:
                     st.warning("순서형 인코딩할 변수를 선택해 주세요.")
-
+        
         st.markdown("##### 🔹 일반 범주형 인코딩 (One-Hot / Label Encoding)")
-        remaining_cat_cols = df.select_dtypes(exclude=[np.number]).columns.tolist()
+        # 위 '순서형 인코딩'에서 선택된 변수는 일반 인코딩 목록에서 실시간 제외 (중복 선택 방지)
+        selected_ord_cols = target_ord_cols if available_ordinal else []
+        remaining_cat_cols = [
+            c for c in df.select_dtypes(exclude=[np.number]).columns.tolist()
+            if c not in selected_ord_cols
+        ]
         enc_method = st.selectbox("인코딩 방법 선택", ["One-Hot Encoding", "Label Encoding"])
         target_enc_cols = st.multiselect(
-            "인코딩할 변수 선택 (기본값: 인코딩이 필요한 모든 변수)",
+            "인코딩할 변수 선택 (기본값: 순서형에서 선택되지 않은 나머지 변수)",
             options=remaining_cat_cols,
             default=remaining_cat_cols
         )
