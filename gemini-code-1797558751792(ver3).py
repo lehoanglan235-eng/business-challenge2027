@@ -288,7 +288,7 @@ if menu == "1. 메인 메뉴 (데이터 업로드)":
         )
 
     st.markdown("<div style='margin-bottom: 1.2rem;'></div>", unsafe_allow_html=True)
-    st.markdown("분석할 데이터 파일(`ai_jobs_market_2025_2026` CSV 또는 Excel)을 업로드하세요.")
+    st.markdown("분석할 데이터 파일을 업로드하세요.")
     
     uploaded_file = st.file_uploader("데이터 파일 선택 (CSV, XLSX)", type=["csv", "xlsx", "xls"])
     
