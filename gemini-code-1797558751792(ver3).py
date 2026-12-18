@@ -20,6 +20,38 @@ st.set_page_config(
 )
 
 def apply_custom_theme():
+    import hmac
+
+def check_password():
+    """비밀번호가 일치할 때만 True를 반환하는 인증 함수"""
+    def password_entered():
+        if hmac.compare_digest(st.session_state["password_input"], st.secrets["app_password"]):
+            st.session_state["password_correct"] = True
+            del st.session_state["password_input"]  # 보안을 위해 입력값 즉시 삭제
+        else:
+            st.session_state["password_correct"] = False
+
+    # 이미 인증된 경우 바로 통과
+    if st.session_state.get("password_correct", False):
+        return True
+
+    # 비밀번호 입력 화면
+    st.title("🔒 AI 직무 연봉 예측 시스템")
+    st.info("접속 권한 확인을 위해 비밀번호를 입력해 주세요.")
+    st.text_input(
+        "비밀번호",
+        type="password",
+        on_change=password_entered,
+        key="password_input"
+    )
+    if "password_correct" in st.session_state and not st.session_state["password_correct"]:
+        st.error("😕 비밀번호가 올바르지 않습니다. 다시 입력해 주세요.")
+    return False
+
+# 비밀번호를 통과하지 못하면 아래 앱 코드 실행 중단
+if not check_password():
+    st.stop()
+    
     st.markdown(
         """
         <style>
