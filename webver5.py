@@ -378,13 +378,32 @@ if st.session_state.df is not None:
     st.sidebar.info(f"📁 파일: {st.session_state.file_name}")
 
     st.sidebar.markdown("**[데이터 분할 상태]**")
-    st.sidebar.success("✅ Feature Selection 저장 완료") if st.session_state.feature_saved else st.sidebar.warning("⚠️ Feature Selection 미저장")
-    st.sidebar.success("✅ 데이터 분할 완료") if st.session_state.split_done else st.sidebar.warning("⚠️ 데이터 분할 미실행")
+    if st.session_state.feature_saved:
+        st.sidebar.success("✅ Feature Selection 저장 완료")
+    else:
+        st.sidebar.warning("⚠️ Feature Selection 미저장")
+
+    if st.session_state.split_done:
+        st.sidebar.success("✅ 데이터 분할 완료")
+    else:
+        st.sidebar.warning("⚠️ 데이터 분할 미실행")
 
     st.sidebar.markdown("**[데이터 전처리 상태]**")
-    st.sidebar.success("✅ 결측치 처리 완료") if st.session_state.missing_done else st.sidebar.warning("⚠️ 결측치 처리 미실행")
-    st.sidebar.success(f"✅ 이상치 처리 완료 ({len(st.session_state.outlier_processed_cols)}개 변수)") if st.session_state.outlier_done else st.sidebar.warning("⚠️ 이상치 처리 미실행")
-    st.sidebar.success("✅ 범주형 변수 변환 완료") if st.session_state.encoding_done else st.sidebar.warning("⚠️ 범주형 변수 변환 미실행")
+    if st.session_state.missing_done:
+        st.sidebar.success("✅ 결측치 처리 완료")
+    else:
+        st.sidebar.warning("⚠️ 결측치 처리 미실행")
+
+    if st.session_state.outlier_done:
+        st.sidebar.success(f"✅ 이상치 처리 완료 ({len(st.session_state.outlier_processed_cols)}개 변수)")
+    else:
+        st.sidebar.warning("⚠️ 이상치 처리 미실행")
+
+    if st.session_state.encoding_done:
+        st.sidebar.success("✅ 범주형 변수 변환 완료")
+    else:
+        st.sidebar.warning("⚠️ 범주형 변수 변환 미실행")
+
 else:
     st.sidebar.error("❌ 데이터 미업로드")
 
