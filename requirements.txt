@@ -5,3 +5,5 @@ plotly
 scikit-learn
 openpyxl
 kaleido
+scipy
+matplotlib
